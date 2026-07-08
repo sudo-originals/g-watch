@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Watches - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: #000; border-bottom: 1px solid #1a1a1a; }
+        .logo .g { color: #145031; font-weight: 900; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #777; font-size: 0.75rem; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .nav-links a:hover { color: #fff; }
+        .container { max-width: 1300px; margin: 50px auto; padding: 40px; }
+        .section-title { font-size: 2rem; margin-bottom: 10px; letter-spacing: 2px; text-align: center; }
+        .subtitle { text-align: center; color: #777; font-size: 0.9rem; margin-bottom: 40px; }
+        .text-gold { color: #D4AF37; }
+
+        .filter-bar { display: flex; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-bar input, .filter-bar select { padding: 12px 15px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px; font-family: 'Montserrat', sans-serif; font-size: 0.85rem; }
+        .filter-bar input { flex: 1; min-width: 200px; }
+        .filter-bar input:focus, .filter-bar select:focus { border-color: #145031; outline: none; }
+
+        .watch-card-list { display: flex; flex-direction: column; gap: 16px; }
+        .watch-card {
+            background: rgba(10,10,10,0.6); border: 1px solid #222; border-radius: 8px;
+            padding: 20px; display: grid; grid-template-columns: 80px 1fr 280px auto; gap: 20px; align-items: center;
+        }
+        @media (max-width: 850px) { .watch-card { grid-template-columns: 1fr; } }
+
+        .watch-thumb { width: 80px; height: 80px; object-fit: contain; background: #050505; border-radius: 6px; border: 1px solid #222; }
+
+        .watch-info-name { font-weight: 700; font-size: 1rem; }
+        .watch-info-brand { color: #D4AF37; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .watch-info-meta { color: #777; font-size: 0.75rem; margin-top: 4px; }
+        .watch-price-row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+        .price-original { color: #777; font-size: 0.9rem; }
+        .price-original.struck { text-decoration: line-through; color: #555; }
+        .price-discounted { color: #2e9e6b; font-weight: 900; font-size: 1.1rem; }
+        .discount-tag { color: #ff4444; font-size: 0.75rem; font-weight: 700; }
+
+        /* --- Discount control --- */
+        .discount-control { background: #050505; border: 1px solid #222; border-radius: 6px; padding: 14px; }
+        .discount-control-label { font-size: 0.65rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .discount-slider-row { display: flex; align-items: center; gap: 10px; }
+        .discount-slider-row input[type="range"] { flex: 1; accent-color: #D4AF37; }
+        .discount-value { color: #D4AF37; font-weight: 700; font-size: 0.9rem; min-width: 42px; text-align: right; }
+        .discount-apply-btn {
+            margin-top: 10px; width: 100%; padding: 8px; background: transparent; color: #2e9e6b;
+            border: 1px solid #2e9e6b; border-radius: 4px; cursor: pointer; font-size: 0.7rem;
+            text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;
+        }
+        .discount-apply-btn:hover { background: rgba(46,158,107,0.1); }
+        .discount-apply-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .action-btn {
+            padding: 8px 16px; border: 1px solid #333; background: transparent;
+            color: #fff; cursor: pointer; font-size: 0.7rem; text-transform: uppercase;
+            transition: 0.3s; border-radius: 4px;
+        }
+        .action-btn:hover { border-color: #145031; background: #145031; }
+        .action-btn.delete:hover { border-color: #8b0000; background: #8b0000; }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .empty-state, .loading-note { text-align: center; padding: 80px 0; color: #444; }
+        .empty-state h3 { color: #666; font-weight: 400; }
+        footer { padding: 40px; text-align: center; color: #222; font-size: 0.65rem; border-top: 1px solid #111; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;gap:10px;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+            <span style="color:#fff;font-size:0.7rem;font-weight:700;letter-spacing:2px;font-family:Montserrat,sans-serif;border:1px solid #333;padding:3px 8px;">ADMIN</span>
+          </a>
+        <ul class="nav-links">
+            <li><a href="staffdashboard.html">Dashboard</a></li>
+            <li><a href="Addwa.html">Add Watch</a></li>
+            <li><a href="order-re.html">Orders</a></li>
+            <li><a href="index.html">Back to Site</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title">MANAGE <span class="text-gold">WATCHES</span></h2>
+        <p class="subtitle">Apply discounts, edit, or remove watches from the catalog</p>
+
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search by brand or name...">
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+        </div>
+
+        <div class="watch-card-list" id="watchListBody">
+            <div class="loading-note">Loading watches...</div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 GWATCH. ALL RIGHTS RESERVED.</footer>
+
+    <script>
+        let allWatches = [];
+
+        function esc(v) {
+            if (v === null || v === undefined) return '';
+            return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function placeholderImg() { return 'https://via.placeholder.com/80x80/050505/D4AF37?text=%E2%80%94'; }
+
+        function applyFilters() {
+            const term = document.getElementById('searchInput').value.trim().toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            return allWatches.filter(w => {
+                const haystack = `${w.brand || ''} ${w.name || ''}`.toLowerCase();
+                const matchesTerm = !term || haystack.includes(term);
+                const matchesCategory = !category || w.category === category;
+                return matchesTerm && matchesCategory;
+            });
+        }
+
+        function priceBlockHtml(w) {
+            if (w.discount > 0 && w.discountedPrice !== null) {
+                return `
+                    <div class="watch-price-row">
+                        <span class="price-original struck">$${w.price}</span>
+                        <span class="price-discounted">$${w.discountedPrice}</span>
+                        <span class="discount-tag">-${w.discount}%</span>
+                    </div>`;
+            }
+            return `<div class="watch-price-row"><span class="price-original">$${w.price}</span></div>`;
+        }
+
+        function renderList() {
+            const body = document.getElementById('watchListBody');
+            const filtered = applyFilters();
+
+            if (filtered.length === 0) {
+                body.innerHTML = `<div class="empty-state"><h3>No watches match this filter</h3></div>`;
+                return;
+            }
+
+            body.innerHTML = filtered.map(w => `
+                <div class="watch-card" data-id="${w.id}">
+                    <img class="watch-thumb" src="${esc(w.mainImage) || placeholderImg()}" alt="${esc(w.brand)}">
+
+                    <div>
+                        <div class="watch-info-brand">${esc(w.brand)}</div>
+                        <a href="watch.html?id=${w.id}" class="watch-info-name" style="color:#fff;text-decoration:none;">${esc(w.name) || 'Watch #' + w.id}</a>
+                        <div class="watch-info-meta">${esc(w.category)} &middot; ${esc(w.condition || 'New')} &middot; Qty: ${esc(w.quantity)}</div>
+                        ${priceBlockHtml(w)}
+                    </div>
+
+                    <div class="discount-control">
+                        <div class="discount-control-label">Discount</div>
+                        <div class="discount-slider-row">
+                            <input type="range" min="0" max="100" step="5" value="${w.discount || 0}"
+                                   class="discount-slider" data-id="${w.id}">
+                            <span class="discount-value" id="discount-value-${w.id}">${w.discount || 0}%</span>
+                        </div>
+                        <button class="discount-apply-btn" data-action="apply-discount" data-id="${w.id}">Apply Discount</button>
+                    </div>
+
+                    <div>
+                        <button class="action-btn delete" data-action="delete" data-id="${w.id}">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+
+            body.querySelectorAll('.discount-slider').forEach(slider => {
+                slider.addEventListener('input', () => {
+                    document.getElementById(`discount-value-${slider.dataset.id}`).textContent = `${slider.value}%`;
+                });
+            });
+            body.querySelectorAll('button[data-action="apply-discount"]').forEach(btn => {
+                btn.addEventListener('click', () => applyDiscount(parseInt(btn.dataset.id, 10), btn));
+            });
+            body.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', () => removeWatch(parseInt(btn.dataset.id, 10), btn));
+            });
+        }
+
+        async function loadWatches() {
+            try {
+                const res = await fetch('/api/watches');
+                allWatches = res.ok ? await res.json() : [];
+                renderList();
+            } catch (err) {
+                document.getElementById('watchListBody').innerHTML = '<div class="empty-state"><h3>Could not load watches</h3></div>';
+            }
+        }
+
+        async function applyDiscount(id, button) {
+            const slider = document.querySelector(`.discount-slider[data-id="${id}"]`);
+            const discount = parseInt(slider.value, 10);
+
+            button.disabled = true;
+            button.textContent = 'Applying...';
+
+            try {
+                const res = await fetch(`/api/watches/${id}/discount`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ discount })
+                });
+                if (!res.ok) {
+                    const data = await res.json();
+                    alert(data.error || 'Could not apply discount.');
+                    button.disabled = false;
+                    button.textContent = 'Apply Discount';
+                    return;
+                }
+                const updated = await res.json();
+                const idx = allWatches.findIndex(w => w.id === id);
+                if (idx !== -1) allWatches[idx] = updated;
+                renderList();
+            } catch (err) {
+                alert('Could not reach the server.');
+                button.disabled = false;
+                button.textContent = 'Apply Discount';
+            }
+        }
+
+        async function removeWatch(id, button) {
+            const watch = allWatches.find(w => w.id === id);
+            const label = watch ? `${watch.brand} ${watch.name}`.trim() : 'this watch';
+            if (!confirm(`Remove "${label}" from the catalog? This cannot be undone.`)) return;
+
+            button.disabled = true;
+            button.textContent = 'Removing...';
+
+            try {
+                const res = await fetch(`/api/watches/${id}`, { method: 'DELETE', credentials: 'include' });
+                if (!res.ok) {
+                    const data = await res.json();
+                    alert(data.error || 'Could not remove this watch.');
+                    button.disabled = false;
+                    button.textContent = 'Remove';
+                    return;
+                }
+                allWatches = allWatches.filter(w => w.id !== id);
+                renderList();
+            } catch (err) {
+                alert('Could not reach the server.');
+                button.disabled = false;
+                button.textContent = 'Remove';
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', renderList);
+        document.getElementById('categoryFilter').addEventListener('change', renderList);
+
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
+                if (!res.ok) { window.location.href = 'sign.html'; return; }
+                const data = await res.json();
+                if (data.user.role !== 'admin') { window.location.href = 'sign.html'; return; }
+                loadWatches();
+            } catch (err) { window.location.href = 'sign.html'; }
+        }
+        checkSession();
+    </script>
+</body>
+</html>

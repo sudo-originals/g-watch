@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Watch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: #000; border-bottom: 1px solid #1a1a1a; }
+        .logo .g { color: #145031; font-weight: 900; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #777; font-size: 0.75rem; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .nav-links a:hover { color: #fff; }
+        .container { max-width: 1000px; margin: 50px auto; padding: 40px; background: rgba(10, 10, 10, 0.6); border: 1px solid #222; border-radius: 8px; }
+        .section-title { font-size: 1.8rem; margin-bottom: 10px; letter-spacing: 2px; text-align: center; }
+        .subtitle { text-align: center; color: #777; font-size: 0.9rem; margin-bottom: 40px; }
+        .text-gold { color: #D4AF37; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 10px; font-weight: 700; color: #ccc; font-size: 0.8rem; letter-spacing: 1px; }
+        input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea, select {
+            width: 100%; padding: 15px; background: #0a0a0a; border: 1px solid #333; 
+            color: #fff; border-radius: 4px; font-family: 'Montserrat', sans-serif; box-sizing: border-box;
+            transition: 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #145031; outline: none; box-shadow: 0 0 10px rgba(20,80,49,0.3);
+        }
+        textarea { height: 120px; resize: vertical; }
+
+        /* --- Watch picker --- */
+        .picker-layout { display: grid; grid-template-columns: 1fr 280px; gap: 25px; margin-bottom: 25px; }
+        @media (max-width: 700px) { .picker-layout { grid-template-columns: 1fr; } }
+
+        .picker-left { min-width: 0; }
+        .search-input-wrap { position: relative; margin-bottom: 15px; }
+        .search-input-wrap input { padding-left: 42px; }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #555; font-size: 1rem; }
+
+        .watch-list {
+            max-height: 300px; /* roughly 3 rows visible, rest scrolls */
+            overflow-y: auto;
+            border: 1px solid #222; border-radius: 4px; background: #050505;
+        }
+        .watch-list::-webkit-scrollbar { width: 8px; }
+        .watch-list::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+        .watch-list::-webkit-scrollbar-thumb:hover { background: #145031; }
+
+        .watch-row {
+            display: flex; align-items: center; gap: 15px; padding: 14px 16px;
+            border-bottom: 1px solid #1a1a1a; cursor: pointer; transition: 0.2s;
+        }
+        .watch-row:last-child { border-bottom: none; }
+        .watch-row:hover { background: rgba(20, 80, 49, 0.1); }
+        .watch-row.selected { background: rgba(212, 175, 55, 0.1); border-left: 3px solid #D4AF37; }
+        .watch-row img { width: 48px; height: 48px; object-fit: contain; border-radius: 4px; background: #111; flex-shrink: 0; }
+        .watch-row-info { flex: 1; min-width: 0; }
+        .watch-row-name { font-size: 0.9rem; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .watch-row-meta { font-size: 0.7rem; color: #777; margin-top: 3px; }
+        .watch-row-price { color: #D4AF37; font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+        .watch-list-empty { padding: 40px 20px; text-align: center; color: #555; font-size: 0.85rem; }
+
+        .picker-right {
+            background: #050505; border: 1px solid #222; border-radius: 4px;
+            padding: 20px; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; text-align: center; min-height: 280px;
+        }
+        .picker-right img { width: 100%; max-width: 200px; height: 180px; object-fit: contain; margin-bottom: 15px; }
+        .picker-right-placeholder { color: #444; font-size: 0.8rem; }
+        .picker-right-name { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+        .picker-right-meta { color: #777; font-size: 0.75rem; margin-bottom: 4px; }
+        .picker-right-price { color: #D4AF37; font-weight: 700; font-size: 1.2rem; margin-top: 8px; }
+
+        /* --- Price negotiation --- */
+        .price-discuss-btn {
+            background: transparent; color: #D4AF37; border: 1px solid #D4AF37;
+            padding: 10px 20px; font-weight: 700; cursor: pointer; font-size: 0.75rem;
+            letter-spacing: 1px; text-transform: uppercase; border-radius: 4px;
+            transition: 0.3s; width: 100%; margin-top: 12px;
+        }
+        .price-discuss-btn:hover { background: rgba(212,175,55,0.1); }
+        .price-discuss-box { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #333; }
+        .price-discuss-box.open { display: block; }
+        .price-discuss-note { font-size: 0.7rem; color: #666; margin-top: 8px; }
+
+        .cta-button {
+            background: transparent; color: #fff; border: 1px solid #fff;
+            padding: 15px 35px; font-weight: 700; cursor: pointer;
+            transition: 0.3s all ease; letter-spacing: 1.5px; width: 100%;
+            text-transform: uppercase; margin-top: 20px;
+        }
+        .cta-button:hover {
+            background: #145031; border-color: #145031; color: #fff; box-shadow: 0 0 25px rgba(20,80,49,0.4);
+        }
+        .cta-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .success-message {
+            display: none; background: #145031; color: #fff; padding: 20px;
+            text-align: center; border-radius: 4px; margin-top: 20px; font-size: 1.1rem;
+        }
+        .error-message {
+            display: none; background: #5a1a1a; color: #fff; padding: 15px;
+            text-align: center; border-radius: 4px; margin-top: 20px;
+        }
+        .no-watches { color: #D4AF37; font-size: 0.8rem; text-align: center; margin-top: 5px; }
+        footer { padding: 40px; text-align: center; color: #222; font-size: 0.65rem; border-top: 1px solid #111; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+          </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="men.html">Men</a></li>
+            <li><a href="female.html">Female</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title">REQUEST A <span class="text-gold">WATCH</span></h2>
+        <p class="subtitle">Search for a watch, pick a model, and tell us what you're looking for</p>
+        
+        <form id="requestForm">
+
+            <div class="form-group">
+                <label>SEARCH &amp; SELECT A WATCH</label>
+                <div class="picker-layout">
+                    <div class="picker-left">
+                        <div class="search-input-wrap">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="watchSearch" placeholder="Search by name, e.g. Rolex...">
+                        </div>
+                        <div class="watch-list" id="watchList">
+                            <div class="watch-list-empty">Loading watches...</div>
+                        </div>
+                    </div>
+                    <div class="picker-right" id="watchPreview">
+                        <div class="picker-right-placeholder">Select a watch to preview it here</div>
+                    </div>
+                </div>
+                <p class="no-watches" id="noWatchesNote" style="display:none;">* No watches match your search — describe what you're looking for in the details box below.</p>
+                <input type="hidden" id="selectedWatchId">
+                <input type="hidden" id="model">
+                <input type="hidden" id="category">
+            </div>
+
+            <div class="form-group">
+                <button type="button" class="price-discuss-btn" id="discussPriceBtn">💬 Discuss the Price</button>
+                <div class="price-discuss-box" id="priceDiscussBox">
+                    <label>YOUR PROPOSED PRICE ($)</label>
+                    <input type="number" id="proposedPrice" step="0.01" placeholder="Enter the price you'd like to propose">
+                    <p class="price-discuss-note">Optional — leave blank if you'd rather discuss the price after we contact you.</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>FIRST NAME</label>
+                <input type="text" id="firstName" name="firstName" placeholder="Enter your first name" required>
+            </div>
+
+            <div class="form-group">
+                <label>SURNAME</label>
+                <input type="text" id="surname" name="surname" placeholder="Enter your surname" required>
+            </div>
+
+            <div class="form-group">
+                <label>EMAIL ADDRESS</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label>PHONE NUMBER</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+            </div>
+
+            <div class="form-group">
+                <label>REQUEST DETAILS</label>
+                <textarea id="message" name="message" placeholder="Describe your request or specific requirements..."></textarea>
+            </div>
+
+            <button type="submit" class="cta-button">Submit Request</button>
+        </form>
+
+        <div id="successMessage" class="success-message">
+            ✓ Request submitted successfully! We will contact you soon.
+        </div>
+        <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <footer>
+        &copy; 2026 GWATCH. ALL RIGHTS RESERVED.
+    </footer>
+
+    <script>
+        let allWatches = [];
+        let selectedWatch = null;
+        let searchDebounce = null;
+
+        function placeholderImg() {
+            return 'https://via.placeholder.com/200x180/050505/D4AF37?text=No+Image';
+        }
+
+        function renderWatchList(watches) {
+            const list = document.getElementById('watchList');
+            const note = document.getElementById('noWatchesNote');
+
+            if (watches.length === 0) {
+                list.innerHTML = '<div class="watch-list-empty">No watches found.</div>';
+                note.style.display = 'block';
+                return;
+            }
+
+            note.style.display = 'none';
+            list.innerHTML = watches.map(w => `
+                <div class="watch-row ${selectedWatch && selectedWatch.id === w.id ? 'selected' : ''}" data-id="${w.id}">
+                    <img src="${w.mainImage || placeholderImg()}" alt="${w.name}">
+                    <div class="watch-row-info">
+                        <div class="watch-row-name">${w.brand ? w.brand + ' ' : ''}${w.name || 'Watch #' + w.id}</div>
+                        <div class="watch-row-meta">${w.category} • ${w.condition}</div>
+                    </div>
+                    <div class="watch-row-price">
+                        ${w.discount > 0 && w.discountedPrice !== null
+                            ? `<span style="text-decoration:line-through;color:#666;font-size:0.75rem;">$${w.price}</span> <span style="color:#2e9e6b;">$${w.discountedPrice}</span>`
+                            : `$${w.price}`}
+                    </div>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.watch-row').forEach(row => {
+                row.addEventListener('click', () => selectWatch(parseInt(row.dataset.id, 10)));
+            });
+        }
+
+        function selectWatch(id) {
+            const watch = allWatches.find(w => w.id === id);
+            if (!watch) return;
+            selectedWatch = watch;
+
+            const finalPrice = (watch.discount > 0 && watch.discountedPrice !== null) ? watch.discountedPrice : watch.price;
+            const watchLabel = `${watch.brand ? watch.brand + ' ' : ''}${watch.name}`.trim();
+
+            document.getElementById('selectedWatchId').value = watch.id;
+            document.getElementById('model').value = `${watchLabel} - $${finalPrice}`;
+            document.getElementById('category').value = watch.category;
+
+            renderPreview(watch);
+            renderWatchList(currentFilteredList());
+        }
+
+        function renderPreview(watch) {
+            const preview = document.getElementById('watchPreview');
+            if (!watch) {
+                preview.innerHTML = '<div class="picker-right-placeholder">Select a watch to preview it here</div>';
+                return;
+            }
+            const priceHtml = (watch.discount > 0 && watch.discountedPrice !== null)
+                ? `<div class="picker-right-price">
+                       <span style="text-decoration:line-through;color:#666;font-size:0.9rem;">$${watch.price}</span><br>
+                       <span style="color:#2e9e6b;">$${watch.discountedPrice}</span>
+                       <span style="color:#ff4444;font-size:0.8rem;">-${watch.discount}%</span>
+                   </div>`
+                : `<div class="picker-right-price">$${watch.price}</div>`;
+
+            preview.innerHTML = `
+                <img src="${watch.mainImage || placeholderImg()}" alt="${watch.name}">
+                ${watch.brand ? `<div style="color:#D4AF37;font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">${watch.brand}</div>` : ''}
+                <div class="picker-right-name">${watch.name || 'Watch #' + watch.id}</div>
+                <div class="picker-right-meta">${watch.category} • ${watch.condition}</div>
+                ${priceHtml}
+            `;
+        }
+
+        function currentFilteredList() {
+            const term = document.getElementById('watchSearch').value.trim().toLowerCase();
+            if (!term) return allWatches;
+            return allWatches.filter(w => (w.name || '').toLowerCase().includes(term) || (w.description || '').toLowerCase().includes(term));
+        }
+
+        async function loadWatches(searchTerm) {
+            const list = document.getElementById('watchList');
+            try {
+                const url = searchTerm ? `/api/watches?search=${encodeURIComponent(searchTerm)}` : '/api/watches';
+                const res = await fetch(url);
+                const watches = res.ok ? await res.json() : [];
+                allWatches = watches;
+                renderWatchList(watches);
+            } catch (err) {
+                list.innerHTML = '<div class="watch-list-empty">Could not load watches.</div>';
+            }
+        }
+
+        // If the page was opened from a watch's detail page (watch.html), pre-select
+        // that watch automatically instead of leaving the picker empty.
+        function preselectFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const watchId = params.get('watchId');
+            if (!watchId) return;
+
+            const id = parseInt(watchId, 10);
+            if (!Number.isNaN(id)) {
+                selectWatch(id);
+            }
+        }
+
+        document.getElementById('watchSearch').addEventListener('input', function () {
+            clearTimeout(searchDebounce);
+            const term = this.value;
+            searchDebounce = setTimeout(() => loadWatches(term), 250);
+        });
+
+        // --- Discuss price toggle ---
+        document.getElementById('discussPriceBtn').addEventListener('click', function () {
+            const box = document.getElementById('priceDiscussBox');
+            box.classList.toggle('open');
+            this.textContent = box.classList.contains('open') ? '✕ Cancel Price Proposal' : '💬 Discuss the Price';
+        });
+
+        // --- Submit request ---
+        document.getElementById('requestForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+
+            const successEl = document.getElementById('successMessage');
+            const errorEl = document.getElementById('errorMessage');
+            successEl.style.display = 'none';
+            errorEl.style.display = 'none';
+
+            const proposedPriceRaw = document.getElementById('proposedPrice').value;
+
+            const payload = {
+                watchId: document.getElementById('selectedWatchId').value || null,
+                category: document.getElementById('category').value,
+                model: document.getElementById('model').value,
+                proposedPrice: proposedPriceRaw ? proposedPriceRaw : null,
+                firstName: document.getElementById('firstName').value,
+                surname: document.getElementById('surname').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                message: document.getElementById('message').value
+            };
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    errorEl.textContent = data.error || 'Could not submit request.';
+                    errorEl.style.display = 'block';
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                successEl.style.display = 'block';
+                this.reset();
+                selectedWatch = null;
+                document.getElementById('priceDiscussBox').classList.remove('open');
+                document.getElementById('discussPriceBtn').textContent = '💬 Discuss the Price';
+                renderPreview(null);
+                loadWatches('');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                setTimeout(() => { successEl.style.display = 'none'; }, 5000);
+            } catch (err) {
+                errorEl.textContent = 'Could not reach the server. Please try again.';
+                errorEl.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        loadWatches('').then(preselectFromUrl);
+    </script>
+
+</body>
+</html>

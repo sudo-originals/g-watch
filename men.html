@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Men's Watches</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: #000; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #1a1a1a; }
+        .logo .g { color: #145031; font-weight: 900; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #777; font-size: 0.75rem; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 50px 20px; }
+        .section-title { font-size: 2.2rem; margin-bottom: 10px; letter-spacing: 2px; text-align: center; }
+        .subtitle { text-align: center; color: #777; font-size: 0.9rem; margin-bottom: 40px; letter-spacing: 1px; }
+        .text-gold { color: #D4AF37; }
+        .boxes-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        
+        .box {
+            background: rgba(10, 10, 10, 0.6); border: 1px solid #222;
+            padding: 20px; border-radius: 8px; transition: 0.4s; cursor: pointer;
+        }
+        .box:hover {
+            border-color: #145031; transform: translateY(-10px);
+            background: rgba(20, 80, 49, 0.08);
+        }
+        .box img { width: 100%; height: 250px; object-fit: contain; margin-bottom: 20px; border-radius: 4px; }
+        .box h3 { color: #fff; font-size: 1.1rem; margin: 15px 0 10px; }
+        .box p { color: #777; font-size: 0.8rem; margin-bottom: 15px; }
+        .box .price { color: #D4AF37; font-size: 1.3rem; font-weight: 700; }
+        .box .quantity { color: #444; font-size: 0.75rem; margin-top: 5px; }
+        
+        .empty-state, .loading-note { grid-column: 1 / -1; text-align: center; padding: 100px 0; color: #444; border: 1px dashed #222; border-radius: 8px; }
+        .empty-state h3, .loading-note { color: #666; font-weight: 400; }
+        .cta-button { display: inline-block; background: transparent; color: #fff; border: 1px solid #fff; padding: 12px 35px; font-weight: 700; cursor: pointer; transition: 0.3s all ease; letter-spacing: 1.5px; text-decoration: none; margin-top: 20px; }
+        .cta-button:hover { background: #145031; border-color: #145031; color: #fff; box-shadow: 0 0 25px rgba(20,80,49,0.4); }
+        footer { padding: 40px; text-align: center; color: #222; font-size: 0.65rem; border-top: 1px solid #111; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+          </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="men.html" class="active">Men</a></li>
+            <li><a href="female.html">Female</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title">MEN'S <span class="text-gold">COLLECTION</span></h2>
+        <p class="subtitle">One of the best-selling watches</p>
+        
+        <div style="text-align: center; margin-bottom: 50px;">
+            <a href="request.html" class="cta-button">Request Watch</a>
+        </div>
+
+        <div class="boxes-container" id="watchesContainer">
+            <div class="loading-note">Loading watches...</div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 GWATCH. ALL RIGHTS RESERVED.
+    </footer>
+
+    <script>
+        async function loadWatches() {
+            const container = document.getElementById('watchesContainer');
+            try {
+                const res = await fetch('/api/watches?category=Male');
+                const watches = res.ok ? await res.json() : [];
+
+                if (watches.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No watches available in this category yet.</h3>
+                            <p>Check back later or request a specific model.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                function priceBlock(watch) {
+                    if (watch.discount > 0 && watch.discountedPrice !== null) {
+                        return `<div class="price-row">
+                            <span style="color:#666; text-decoration:line-through; font-size:0.9rem;">$${watch.price}</span>
+                            <span style="color:#2e9e6b; font-weight:900; font-size:1.3rem; margin-left:8px;">$${watch.discountedPrice}</span>
+                            <span style="color:#ff4444; font-size:0.75rem; font-weight:700; margin-left:6px;">-${watch.discount}%</span>
+                        </div>`;
+                    }
+                    return `<div class="price">$${watch.price}</div>`;
+                }
+
+                container.innerHTML = watches.map(watch => `
+                    <a class="box" href="watch.html?id=${watch.id}" style="text-decoration:none; color:inherit; display:block;">
+                        <img src="${watch.mainImage || 'https://via.placeholder.com/300x250/000000/145031?text=No+Image'}" alt="Watch">
+                        <p style="color:#D4AF37; font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; font-weight:700;">${watch.brand || ''}</p>
+                        <h3>${watch.name || 'Watch #' + watch.id}</h3>
+                        <p style="color:#888; font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">${watch.condition || 'New'}</p>
+                        <p>${watch.description || 'No description available'}</p>
+                        ${priceBlock(watch)}
+                        <div class="quantity">Quantity: ${watch.quantity} available</div>
+                    </a>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Could not load watches.</h3>
+                        <p>Please refresh the page.</p>
+                    </div>
+                `;
+            }
+        }
+
+        loadWatches();
+    </script>
+
+</body>
+</html>

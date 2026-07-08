@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Details - GWATCH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: #000; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #1a1a1a; }
+        .logo .g { color: #145031; font-weight: 900; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #777; font-size: 0.75rem; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .nav-links a:hover { color: #fff; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 50px 20px; }
+        .breadcrumb { color: #555; font-size: 0.75rem; margin-bottom: 30px; }
+        .breadcrumb a { color: #777; text-decoration: none; }
+        .breadcrumb a:hover { color: #D4AF37; }
+
+        /* --- Gallery layout: thumbnail bar on far left, big image next to it --- */
+        .product-layout { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 30px; align-items: start; }
+        @media (max-width: 900px) {
+            .product-layout { grid-template-columns: 1fr; }
+            .thumb-bar { flex-direction: row !important; overflow-x: auto; order: 2; }
+            .main-image-wrap { order: 1; }
+            .info-panel { order: 3; }
+        }
+
+        .thumb-bar {
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .thumb-item {
+            width: 70px; height: 70px; border: 2px solid #222; border-radius: 6px;
+            background: #050505; cursor: pointer; overflow: hidden; flex-shrink: 0;
+            transition: 0.25s;
+        }
+        .thumb-item img { width: 100%; height: 100%; object-fit: contain; }
+        .thumb-item:hover { border-color: #555; }
+        .thumb-item.active { border-color: #D4AF37; box-shadow: 0 0 12px rgba(212,175,55,0.35); }
+
+        .main-image-wrap {
+            background: rgba(10,10,10,0.6); border: 1px solid #222; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 420px; padding: 20px;
+        }
+        .main-image-wrap img {
+            max-width: 100%; max-height: 420px; object-fit: contain;
+            filter: drop-shadow(0 0 25px rgba(20,80,49,0.15));
+            transition: opacity 0.2s;
+        }
+
+        .info-panel { padding-top: 4px; }
+        .watch-name { font-size: 1.7rem; font-weight: 900; margin: 0 0 8px 0; letter-spacing: 1px; }
+        .watch-badges { display: flex; gap: 10px; margin-bottom: 20px; }
+        .badge { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; padding: 5px 14px; border-radius: 20px; font-weight: 700; }
+        .badge-category { background: rgba(20,80,49,0.2); color: #2e9e6b; border: 1px solid #145031; }
+        .badge-condition-new { background: rgba(212,175,55,0.15); color: #D4AF37; border: 1px solid #D4AF37; }
+        .badge-condition-used { background: rgba(150,150,150,0.1); color: #aaa; border: 1px solid #555; }
+
+        .watch-price { font-size: 2.2rem; color: #D4AF37; font-weight: 900; margin: 10px 0 20px; }
+        .watch-quantity { color: #777; font-size: 0.85rem; margin-bottom: 25px; }
+        .watch-quantity strong { color: #fff; }
+
+        .watch-description-label { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .watch-description { color: #ccc; line-height: 1.7; font-size: 0.95rem; margin-bottom: 30px; white-space: pre-wrap; }
+
+        .cta-button {
+            display: inline-block; background: transparent; color: #fff; border: 1px solid #fff;
+            padding: 15px 35px; font-weight: 700; cursor: pointer; transition: 0.3s all ease;
+            letter-spacing: 1.5px; text-decoration: none; text-transform: uppercase; width: 100%;
+            text-align: center; box-sizing: border-box;
+        }
+        .cta-button:hover { background: #145031; border-color: #145031; color: #fff; box-shadow: 0 0 25px rgba(20,80,49,0.4); }
+
+        .loading-note, .error-note { text-align: center; padding: 100px 0; color: #555; }
+        footer { padding: 40px; text-align: center; color: #222; font-size: 0.65rem; border-top: 1px solid #111; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+          </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="men.html">Men</a></li>
+            <li><a href="female.html">Female</a></li>
+        </ul>
+    </nav>
+
+    <div class="container" id="pageContainer">
+        <p class="loading-note">Loading watch...</p>
+    </div>
+
+    <footer>
+        &copy; 2026 GWATCH. ALL RIGHTS RESERVED.
+    </footer>
+
+    <script>
+        function getWatchId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        function placeholderImg() {
+            return 'https://via.placeholder.com/500x420/050505/D4AF37?text=No+Image';
+        }
+
+        function categoryBackLink(category) {
+            if (category === 'Male') return { href: 'men.html', label: "Men's Collection" };
+            if (category === 'Female') return { href: 'female.html', label: 'Female Collection' };
+            if (category === 'Kids') return { href: 'index.html', label: 'Home' };
+            return { href: 'index.html', label: 'Home' };
+        }
+
+        function renderWatch(watch) {
+            const images = [watch.mainImage, ...(watch.sideImages || [])].filter(Boolean);
+            const back = categoryBackLink(watch.category);
+            const conditionClass = watch.condition === 'Used' ? 'badge-condition-used' : 'badge-condition-new';
+            const titleText = `${watch.brand || ''} ${watch.name || ''}`.trim() || 'Watch #' + watch.id;
+
+            const priceHtml = (watch.discount > 0 && watch.discountedPrice !== null)
+                ? `<div class="watch-price">
+                       <span style="color:#666; text-decoration:line-through; font-size:1.2rem; margin-right:12px;">$${watch.price}</span>
+                       <span style="color:#2e9e6b;">$${watch.discountedPrice}</span>
+                       <span style="color:#ff4444; font-size:1rem; margin-left:10px;">-${watch.discount}%</span>
+                   </div>`
+                : `<div class="watch-price">$${watch.price}</div>`;
+
+            document.getElementById('pageContainer').innerHTML = `
+                <div class="breadcrumb">
+                    <a href="index.html">Home</a> / <a href="${back.href}">${back.label}</a> / ${titleText}
+                </div>
+
+                <div class="product-layout">
+                    <div class="thumb-bar" id="thumbBar"></div>
+
+                    <div class="main-image-wrap">
+                        <img id="mainImageDisplay" src="${images[0] || placeholderImg()}" alt="${titleText}">
+                    </div>
+
+                    <div class="info-panel">
+                        ${watch.brand ? `<div style="color:#D4AF37; font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; font-weight:700; margin-bottom:6px;">${watch.brand}</div>` : ''}
+                        <h1 class="watch-name">${watch.name || 'Watch #' + watch.id}</h1>
+                        <div class="watch-badges">
+                            <span class="badge badge-category">${watch.category}</span>
+                            <span class="badge ${conditionClass}">${watch.condition || 'New'}</span>
+                        </div>
+
+                        ${priceHtml}
+                        <div class="watch-quantity"><strong>${watch.quantity}</strong> in stock</div>
+
+                        <div class="watch-description-label">Description</div>
+                        <div class="watch-description">${watch.description || 'No description provided for this watch yet.'}</div>
+
+                        <a href="request.html?watchId=${watch.id}" class="cta-button">Request This Watch</a>
+                    </div>
+                </div>
+            `;
+
+            renderThumbBar(images);
+        }
+
+        function renderThumbBar(images) {
+            const bar = document.getElementById('thumbBar');
+            if (images.length === 0) {
+                bar.innerHTML = `<div class="thumb-item active"><img src="${placeholderImg()}" alt="No image"></div>`;
+                return;
+            }
+
+            bar.innerHTML = images.map((img, i) => `
+                <div class="thumb-item ${i === 0 ? 'active' : ''}" data-index="${i}">
+                    <img src="${img}" alt="View ${i + 1}">
+                </div>
+            `).join('');
+
+            bar.querySelectorAll('.thumb-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const index = parseInt(item.dataset.index, 10);
+                    document.getElementById('mainImageDisplay').src = images[index];
+                    bar.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
+                    item.classList.add('active');
+                });
+            });
+        }
+
+        async function loadWatch() {
+            const id = getWatchId();
+            if (!id) {
+                document.getElementById('pageContainer').innerHTML = '<p class="error-note">No watch specified.</p>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/watches/${encodeURIComponent(id)}`);
+                if (!res.ok) {
+                    document.getElementById('pageContainer').innerHTML = '<p class="error-note">This watch could not be found. It may have been removed.</p>';
+                    return;
+                }
+                const watch = await res.json();
+                renderWatch(watch);
+            } catch (err) {
+                document.getElementById('pageContainer').innerHTML = '<p class="error-note">Could not load this watch. Please try again.</p>';
+            }
+        }
+
+        loadWatch();
+    </script>
+
+</body>
+</html>

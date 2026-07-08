@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings - GWATCH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: #000; border-bottom: 1px solid #1a1a1a; }
+        .logo .g { color: #145031; font-weight: 900; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #777; font-size: 0.75rem; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .nav-links a:hover { color: #fff; }
+        .container { max-width: 600px; margin: 50px auto; padding: 40px; }
+        .section-title { font-size: 2rem; margin-bottom: 10px; letter-spacing: 2px; text-align: center; }
+        .subtitle { text-align: center; color: #777; font-size: 0.85rem; margin-bottom: 40px; }
+        .text-gold { color: #D4AF37; }
+
+        .settings-card { background: rgba(10, 10, 10, 0.6); border: 1px solid #222; padding: 30px; border-radius: 8px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 700; color: #ccc; font-size: 0.8rem; letter-spacing: 1px; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px; font-family: 'Montserrat', sans-serif; box-sizing: border-box; }
+        input:focus { border-color: #145031; outline: none; }
+        .hint { color: #555; font-size: 0.7rem; margin-top: 6px; }
+
+        .cta-button { background: transparent; color: #fff; border: 1px solid #fff; padding: 12px 35px; font-weight: 700; cursor: pointer; transition: 0.3s; letter-spacing: 1.5px; text-transform: uppercase; width: 100%; }
+        .cta-button:hover { background: #145031; border-color: #145031; }
+
+        .error-msg { color: #ff4444; font-size: 0.8rem; margin-top: 15px; display: none; text-align: center; }
+        .success-msg { background: #145031; color: #fff; padding: 15px; border-radius: 4px; margin-top: 15px; display: none; text-align: center; }
+
+        .divider { border-top: 1px solid #222; margin: 35px 0; }
+        .note-box { color: #555; font-size: 0.75rem; line-height: 1.6; text-align: center; }
+
+        footer { padding: 40px; text-align: center; color: #222; font-size: 0.65rem; border-top: 1px solid #111; margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;gap:10px;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+            <span style="color:#fff;font-size:0.7rem;font-weight:700;letter-spacing:2px;font-family:Montserrat,sans-serif;border:1px solid #333;padding:3px 8px;">ADMIN</span>
+          </a>
+        <ul class="nav-links">
+            <li><a href="staffdashboard.html">Dashboard</a></li>
+            <li><a href="index.html">Back to Site</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title">ADMIN <span class="text-gold">SETTINGS</span></h2>
+        <p class="subtitle">Update your admin name or password</p>
+
+        <div class="settings-card">
+            <form id="accountForm">
+                <div class="form-group">
+                    <label>CURRENT PASSWORD</label>
+                    <input type="password" id="currentPassword" placeholder="Required to confirm changes" required>
+                </div>
+
+                <div class="form-group">
+                    <label>NEW NAME (optional)</label>
+                    <input type="text" id="newName" placeholder="Leave blank to keep current name">
+                </div>
+
+                <div class="form-group">
+                    <label>NEW PASSWORD (optional)</label>
+                    <input type="password" id="newPassword" placeholder="Leave blank to keep current password">
+                    <p class="hint">Minimum 8 characters if changing.</p>
+                </div>
+
+                <button type="submit" class="cta-button">Save Changes</button>
+                <p class="error-msg" id="errorMsg"></p>
+                <p class="success-msg" id="successMsg">✓ Account updated successfully.</p>
+            </form>
+        </div>
+
+        <div class="divider"></div>
+        <p class="note-box">
+            GWATCH uses a single master admin account by design.<br>
+            There is no admin sign-up form anywhere on the site — additional<br>
+            admin accounts can only be created from the server command line.
+        </p>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 GWATCH. ADMIN SETTINGS.</p>
+    </footer>
+
+    <script>
+        // Guard: only an authenticated admin may view this page
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
+                if (!res.ok) { window.location.href = 'sign.html'; return; }
+                const data = await res.json();
+                if (data.user.role !== 'admin') { window.location.href = 'sign.html'; }
+            } catch (err) {
+                window.location.href = 'sign.html';
+            }
+        }
+        checkSession();
+
+        document.getElementById('accountForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const errorEl = document.getElementById('errorMsg');
+            const successEl = document.getElementById('successMsg');
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newName = document.getElementById('newName').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            try {
+                const res = await fetch('/api/auth/admin-account', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ currentPassword, newName, newPassword })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    errorEl.textContent = data.error || 'Could not update account.';
+                    errorEl.style.display = 'block';
+                    return;
+                }
+
+                successEl.style.display = 'block';
+                this.reset();
+            } catch (err) {
+                errorEl.textContent = 'Could not reach the server. Please try again.';
+                errorEl.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

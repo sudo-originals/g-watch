@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <title>GWATCH | Premium Watch Store</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --black:  #000000;
+            --surface: #0a0a0a;
+            --border: #1c1c1c;
+            --gold:   #D4AF37;
+            --green:  #145031;
+            --green2: #2e9e6b;
+            --muted:  #888;
+            --white:  #fff;
+        }
+        html { scroll-behavior: smooth; }
+        body { background: var(--black); color: var(--white); font-family: 'Montserrat', sans-serif; overflow-x: hidden; }
+
+        /* ── ANNOUNCEMENT BAR ─────────────────────────── */
+        .offer-bar {
+            background: var(--green);
+            text-align: center; padding: 9px 20px;
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .offer-bar span { color: var(--gold); }
+
+        /* ── NAVBAR ───────────────────────────────────── */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 60px; height: 72px;
+            background: rgba(0,0,0,0.92); backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 200;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* SVG logo mark */
+        .logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+
+        .nav-links { list-style: none; display: flex; gap: 36px; align-items: center; }
+        .nav-links a {
+            text-decoration: none; color: var(--muted);
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+            transition: color 0.25s; position: relative; padding-bottom: 3px;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            width: 0; height: 1px; background: var(--gold);
+            transition: width 0.25s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--white); }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .nav-links .nav-divider { width: 1px; height: 18px; background: var(--border); }
+
+        .auth-btn {
+            background: transparent; color: var(--white);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 22px; font-weight: 700; cursor: pointer; transition: 0.25s;
+            letter-spacing: 1px; text-transform: uppercase; font-size: 0.68rem;
+            border-radius: 2px; font-family: 'Montserrat', sans-serif;
+        }
+        .auth-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* ── HERO ─────────────────────────────────────── */
+        .hero {
+            min-height: calc(100vh - 110px);
+            display: grid; grid-template-columns: 1fr 1fr;
+            position: relative; overflow: hidden;
+        }
+        .hero-left {
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 80px 80px 80px 100px; position: relative; z-index: 2;
+        }
+        .hero-eyebrow {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 4px;
+            color: var(--green2); text-transform: uppercase; margin-bottom: 20px;
+        }
+        .hero-headline {
+            font-size: clamp(2.8rem, 5vw, 4.5rem);
+            font-weight: 900; line-height: 1.0;
+            letter-spacing: -1px; margin-bottom: 24px;
+        }
+        .hero-headline em { font-style: italic; font-weight: 300; color: var(--gold); }
+        .hero-sub {
+            font-size: 0.9rem; color: var(--muted); line-height: 1.7;
+            max-width: 400px; margin-bottom: 40px; font-weight: 400;
+        }
+        .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+        .btn-primary {
+            background: var(--gold); color: #000; border: none;
+            padding: 14px 36px; font-weight: 900; font-size: 0.75rem;
+            letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+            transition: 0.25s; font-family: 'Montserrat', sans-serif;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-primary:hover { background: var(--white); }
+        .btn-ghost {
+            background: transparent; color: var(--white);
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 14px 36px; font-weight: 700; font-size: 0.75rem;
+            letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+            transition: 0.25s; font-family: 'Montserrat', sans-serif;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-ghost:hover { border-color: var(--white); }
+
+        .hero-stats { display: flex; gap: 40px; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--border); }
+        .hero-stat-val { font-size: 1.8rem; font-weight: 900; color: var(--white); }
+        .hero-stat-label { font-size: 0.65rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+        .hero-right {
+            position: relative; display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(ellipse 80% 80% at 60% 50%, rgba(20,80,49,0.15) 0%, transparent 70%);
+        }
+        .hero-watch-wrap { position: relative; z-index: 2; }
+        .hero-watch-wrap img { height: 70vh; max-height: 600px; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.8)) drop-shadow(0 0 40px rgba(20,80,49,0.2)); }
+
+        /* floating badge */
+        .hero-badge {
+            position: absolute; top: 22%; right: 8%;
+            background: var(--gold); color: #000;
+            width: 80px; height: 80px; border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: 900; animation: pulse-badge 3s ease-in-out infinite;
+        }
+        .hero-badge .pct { font-size: 1.3rem; line-height: 1; }
+        .hero-badge .lbl { font-size: 0.5rem; letter-spacing: 1px; text-transform: uppercase; }
+        @keyframes pulse-badge { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+        /* diagonal decorative line */
+        .hero::after {
+            content: ''; position: absolute;
+            top: 0; left: 50%; width: 1px; height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--border), transparent);
+            z-index: 1;
+        }
+
+        /* ── TICKER ───────────────────────────────────── */
+        .ticker-wrap { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; padding: 14px 0; }
+        .ticker-track { display: flex; width: max-content; animation: ticker 30s linear infinite; }
+        .ticker-track:hover { animation-play-state: paused; }
+        .ticker-item { white-space: nowrap; padding: 0 28px; font-size: 0.7rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+        .ticker-dot { color: var(--gold); margin: 0 6px; }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ── CATEGORIES ───────────────────────────────── */
+        .section { padding: 100px 80px; }
+        .section-eyebrow { font-size: 0.65rem; font-weight: 700; letter-spacing: 4px; color: var(--green2); text-transform: uppercase; margin-bottom: 14px; text-align: center; }
+        .section-heading { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 900; text-align: center; letter-spacing: 2px; margin-bottom: 12px; }
+        .section-sub { text-align: center; color: var(--muted); font-size: 0.88rem; margin-bottom: 60px; max-width: 500px; margin-left: auto; margin-right: auto; }
+        .text-gold { color: var(--gold); }
+
+        .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; max-width: 900px; margin: 0 auto; }
+        .cat-card {
+            position: relative; overflow: hidden; cursor: pointer;
+            aspect-ratio: 3/4; background: var(--surface);
+            text-decoration: none; display: block;
+        }
+        .cat-card img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94); padding: 30px; }
+        .cat-card:hover img { transform: scale(1.06); }
+        .cat-card-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+            padding: 30px 24px 28px;
+        }
+        .cat-card-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+        .cat-card-name { font-size: 1.4rem; font-weight: 900; letter-spacing: 1px; }
+        .cat-card-desc { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-top: 6px; }
+        .cat-card-arrow { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.3s; }
+        .cat-card:hover .cat-card-arrow { opacity: 1; border-color: var(--gold); color: var(--gold); }
+
+        /* ── VIDEO SECTION ────────────────────────────── */
+        .video-section {
+            position: relative; min-height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .video-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.2) saturate(0.7); }
+        .video-content { position: relative; z-index: 1; text-align: center; padding: 80px; max-width: 900px; }
+        .video-content .section-heading { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 20px; }
+        .video-content .section-sub { margin-bottom: 50px; }
+
+        /* ── HOW IT WORKS ─────────────────────────────── */
+        .how-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; max-width: 1000px; margin: 0 auto; }
+        .step-card { padding: 50px 40px; position: relative; }
+        .step-card + .step-card { border-left: 1px solid var(--border); }
+        .step-num {
+            font-size: 4rem; font-weight: 900; line-height: 1;
+            color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.08);
+            margin-bottom: 20px;
+        }
+        .step-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+        .step-title { font-size: 1rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+        .step-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+
+        /* ── REQUEST SECTION ──────────────────────────── */
+        .request-section { padding: 100px 80px; }
+        .request-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; max-width: 1200px; margin: 0 auto; align-items: start; }
+        .request-left { padding-top: 10px; }
+        .request-left .section-eyebrow { text-align: left; }
+        .request-left .section-heading { text-align: left; font-size: 2.4rem; margin-bottom: 20px; }
+        .request-pitch { color: var(--muted); font-size: 0.88rem; line-height: 1.8; margin-bottom: 40px; }
+        .request-features { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+        .request-features li { display: flex; align-items: flex-start; gap: 14px; font-size: 0.82rem; color: var(--muted); }
+        .request-features li .fi { color: var(--green2); font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+
+        .request-form-box {
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 40px; position: relative;
+        }
+        .request-form-box::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px; background: linear-gradient(90deg, var(--green), var(--gold));
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.65rem; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%; background: var(--black); border: 1px solid var(--border);
+            color: var(--white); padding: 13px 15px; font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem; transition: border-color 0.25s; outline: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus { border-color: var(--gold); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-submit { width: 100%; background: var(--gold); color: #000; border: none; padding: 16px; font-weight: 900; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: 0.25s; font-family: 'Montserrat', sans-serif; margin-top: 6px; }
+        .form-submit:hover { background: var(--white); }
+        .form-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+        .form-success { display: none; background: rgba(20,80,49,0.15); border: 1px solid var(--green); padding: 16px; text-align: center; font-size: 0.85rem; color: var(--green2); margin-top: 16px; }
+        .form-error { display: none; background: rgba(180,0,0,0.1); border: 1px solid #8b0000; padding: 12px; text-align: center; font-size: 0.8rem; color: #ff6666; margin-top: 10px; }
+
+        /* ── BRANDS MARQUEE ───────────────────────────── */
+        .brands-section { padding: 80px; border-top: 1px solid var(--border); }
+        .brands-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1200px; margin: 0 auto; }
+        .brand-pill {
+            border: 1px solid var(--border); padding: 10px 22px;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--muted);
+            cursor: pointer; transition: 0.25s;
+            text-decoration: none; display: inline-block;
+        }
+        .brand-pill:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* ── TRUST STRIP ──────────────────────────────── */
+        .trust-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); }
+        .trust-item { padding: 40px 30px; border-right: 1px solid var(--border); text-align: center; }
+        .trust-item:last-child { border-right: none; }
+        .trust-icon { font-size: 2rem; color: var(--gold); margin-bottom: 12px; display: block; }
+        .trust-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+        .trust-desc { font-size: 0.72rem; color: var(--muted); }
+
+        /* ── FOOTER ───────────────────────────────────── */
+        footer {
+            background: var(--surface); border-top: 1px solid var(--border);
+            padding: 60px 80px 30px;
+        }
+        .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 60px; margin-bottom: 50px; }
+        .footer-brand .logo-wrap { margin-bottom: 18px; }
+        .footer-brand p { font-size: 0.8rem; color: var(--muted); line-height: 1.7; max-width: 300px; }
+        .footer-col h5 { font-size: 0.65rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+        .footer-col a { display: block; font-size: 0.8rem; color: rgba(255,255,255,0.5); text-decoration: none; margin-bottom: 12px; transition: color 0.2s; }
+        .footer-col a:hover { color: var(--white); }
+        .footer-bottom { border-top: 1px solid var(--border); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+        .footer-copy { font-size: 0.65rem; color: rgba(255,255,255,0.2); letter-spacing: 1px; }
+
+        /* ── RESPONSIVE ───────────────────────────────── */
+        @media (max-width: 900px) {
+            .navbar { padding: 0 24px; }
+            .hero { grid-template-columns: 1fr; min-height: auto; }
+            .hero-left { padding: 60px 24px 40px; }
+            .hero-right { min-height: 50vh; }
+            .hero-watch-wrap img { height: 45vh; }
+            .hero::after { display: none; }
+            .cat-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+            .steps-grid { grid-template-columns: 1fr; }
+            .step-card + .step-card { border-left: none; border-top: 1px solid var(--border); }
+            .request-layout { grid-template-columns: 1fr; gap: 40px; }
+            .form-row { grid-template-columns: 1fr; }
+            .trust-strip { grid-template-columns: 1fr 1fr; }
+            .trust-item:nth-child(2) { border-right: none; }
+            .footer-top { grid-template-columns: 1fr; gap: 30px; }
+            .section { padding: 60px 24px; }
+            .request-section { padding: 60px 24px; }
+            .brands-section { padding: 60px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Announcement bar -->
+    <div class="offer-bar">Up to <span>45% OFF</span> on selected premium watches &nbsp;·&nbsp; Limited time offer</div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <!-- SVG Logo: circular watch bezel with G inside -->
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="men.html">Men</a></li>
+            <li><a href="female.html">Women</a></li>
+            <li><a href="request.html">Request</a></li>
+            <li class="nav-divider"></li>
+            <li id="authNavItem">
+                <button class="auth-btn" onclick="window.location.href='sign.html'">Sign In</button>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-left">
+            <div class="hero-eyebrow">Premium Watch Store — Est. 2024</div>
+            <h1 class="hero-headline">
+                Time<br>
+                is the only<br>
+                <em>real luxury.</em>
+            </h1>
+            <p class="hero-sub">
+                Curated selection of the world's finest timepieces. Rolex, Omega, Patek Philippe and more — new and pre-owned, authenticated and delivered to you.
+            </p>
+            <div class="hero-actions">
+                <a href="men.html" class="btn-primary">Shop Collection</a>
+                <a href="#request" class="btn-ghost">Request a Watch</a>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <div class="hero-stat-val">28+</div>
+                    <div class="hero-stat-label">Brands</div>
+                </div>
+                <div>
+                    <div class="hero-stat-val">45%</div>
+                    <div class="hero-stat-label">Max discount</div>
+                </div>
+                <div>
+                    <div class="hero-stat-val">2yr</div>
+                    <div class="hero-stat-label">Warranty</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="hero-watch-wrap">
+                <img src="watch.png" alt="GWATCH Hero Piece">
+                <div class="hero-badge">
+                    <div class="pct">45%</div>
+                    <div class="lbl">OFF</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brand ticker -->
+    <div class="ticker-wrap" aria-hidden="true">
+        <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <!-- Categories -->
+    <section class="section" id="shop">
+        <div class="section-eyebrow">Our Collections</div>
+        <h2 class="section-heading">Shop by <span class="text-gold">Category</span></h2>
+        <p class="section-sub">Three collections, one standard — the finest watches for every wrist.</p>
+        <div class="cat-grid">
+            <a href="men.html" class="cat-card">
+                <img src="box-mans.png" alt="Men's Watches">
+                <div class="cat-card-overlay">
+                    <div class="cat-card-label">Collection</div>
+                    <div class="cat-card-name">Men</div>
+                    <div class="cat-card-desc">Luxury & Precision</div>
+                </div>
+                <div class="cat-card-arrow">→</div>
+            </a>
+            <a href="female.html" class="cat-card">
+                <img src="box-female.png" alt="Women's Watches">
+                <div class="cat-card-overlay">
+                    <div class="cat-card-label">Collection</div>
+                    <div class="cat-card-name">Women</div>
+                    <div class="cat-card-desc">Elegant & Stylish</div>
+                </div>
+                <div class="cat-card-arrow">→</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Video section -->
+    <section class="video-section">
+        <video autoplay loop muted playsinline class="video-bg">
+            <source src="watch-v.mp4" type="video/mp4">
+        </video>
+        <div class="video-content">
+            <div class="section-eyebrow">Why GWATCH</div>
+            <h2 class="section-heading">Every Watch.<br><span class="text-gold">Authenticated.</span></h2>
+            <p class="section-sub">From the movement to the clasp, every timepiece in our catalog passes a rigorous authentication process before it reaches you.</p>
+            <a href="request.html" class="btn-primary">Find Your Watch</a>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section how-section" id="how">
+        <div class="section-eyebrow">The Process</div>
+        <h2 class="section-heading">How It <span class="text-gold">Works</span></h2>
+        <p class="section-sub">Three simple steps to the watch on your wrist.</p>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <span class="step-icon">🔍</span>
+                <div class="step-title">Browse or Search</div>
+                <p class="step-desc">Explore our catalog by category, or search directly for the brand and model you have in mind — Rolex, Omega, Patek Philippe, and 25 more.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <span class="step-icon">💬</span>
+                <div class="step-title">Send Your Request</div>
+                <p class="step-desc">Pick the watch, tell us what you're looking for, and propose a price if you'd like to negotiate. No commitment needed at this stage.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <span class="step-icon">📦</span>
+                <div class="step-title">We Deliver</div>
+                <p class="step-desc">Our team contacts you to confirm the details, finalise the price, and ship your authenticated timepiece directly to your door.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Request section -->
+    <section class="request-section" id="request">
+        <div class="request-layout">
+            <div class="request-left">
+                <div class="section-eyebrow">Can't find it?</div>
+                <h2 class="section-heading">Request <span class="text-gold">Any Watch</span></h2>
+                <p class="request-pitch">
+                    Don't see the exact model you want? Tell us what you're looking for and we'll source it. Whether it's a specific Rolex reference, a vintage Omega, or a limited-edition piece — we'll find it.
+                </p>
+                <ul class="request-features">
+                    <li><span class="fi material-icons-outlined">check_circle</span> Any brand, any model, any reference</li>
+                    <li><span class="fi material-icons-outlined">check_circle</span> New or pre-owned — your choice</li>
+                    <li><span class="fi material-icons-outlined">check_circle</span> Propose your price — we negotiate</li>
+                    <li><span class="fi material-icons-outlined">check_circle</span> We respond within 24 hours</li>
+                </ul>
+            </div>
+
+            <div class="request-form-box">
+                <form id="quickRequestForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="qFirstName" placeholder="Karim" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Surname</label>
+                            <input type="text" id="qSurname" placeholder="Haddad" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="qEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="qPhone" placeholder="+213 6XX XXX XXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Brand</label>
+                        <select id="qBrand">
+                            <option value="">Any brand / not sure yet</option>
+                            <option>Patek Philippe</option><option>Audemars Piguet</option>
+                            <option>Vacheron Constantin</option><option>Rolex</option>
+                            <option>Jaeger-LeCoultre</option><option>Cartier</option>
+                            <option>Chopard</option><option>Bulgari</option>
+                            <option>Piaget</option><option>Omega</option>
+                            <option>Seiko</option><option>Tissot</option>
+                            <option>Hamilton</option><option>Citizen</option>
+                            <option>Casio (G-Shock)</option><option>Olivia Burton</option>
+                            <option>Fossil</option><option>Skagen</option>
+                            <option>Michael Kors</option><option>Daniel Wellington</option>
+                            <option>Timex</option><option>Garmin</option>
+                            <option>Calypso</option><option>Lorus</option>
+                            <option>Ice-Watch</option><option>Swatch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>What are you looking for?</label>
+                        <textarea id="qMessage" placeholder="e.g. Rolex Submariner ref. 126610LN, green dial, new. Budget around $12,000." required></textarea>
+                    </div>
+                    <button type="submit" class="form-submit">Send Request →</button>
+                </form>
+                <div class="form-success" id="qSuccess">✓ Request received. We'll be in touch within 24 hours.</div>
+                <div class="form-error" id="qError"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brands -->
+    <section class="brands-section">
+        <div class="section-eyebrow" style="text-align:center; margin-bottom:14px;">Our Brands</div>
+        <h2 class="section-heading" style="margin-bottom:40px;">28 of the World's <span class="text-gold">Finest Brands</span></h2>
+        <div class="brands-grid" id="brandsGrid"></div>
+    </section>
+
+    <!-- Trust strip -->
+    <div class="trust-strip">
+        <div class="trust-item">
+            <span class="trust-icon material-icons-outlined">verified_user</span>
+            <div class="trust-title">Authenticated</div>
+            <div class="trust-desc">Every watch verified before sale</div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon material-icons-outlined">local_shipping</span>
+            <div class="trust-title">Fast Shipping</div>
+            <div class="trust-desc">Worldwide delivery</div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon material-icons-outlined">lock</span>
+            <div class="trust-title">Secure Payment</div>
+            <div class="trust-desc">Encrypted transactions</div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon material-icons-outlined">autorenew</span>
+            <div class="trust-title">2 Year Warranty</div>
+            <div class="trust-desc">Guaranteed quality</div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="index.html" style="text-decoration:none;display:flex;align-items:center;margin-bottom:18px;">
+                    <svg width="150" height="42" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+                      <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+                      <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+                      <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+                      <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+                      <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+                    </svg>
+                </a>
+                <p>Premium timepieces for every occasion. New, pre-owned, and custom-sourced — authenticated and guaranteed.</p>
+            </div>
+            <div class="footer-col">
+                <h5>Collections</h5>
+                <a href="men.html">Men's Watches</a>
+                <a href="female.html">Women's Watches</a>
+                <a href="request.html">Request a Watch</a>
+            </div>
+            <div class="footer-col">
+                <h5>Account</h5>
+                <a href="sign.html">Sign In</a>
+                <a href="sign.html">Create Account</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-copy">&copy; 2026 GWATCH. ALL RIGHTS RESERVED.</div>
+            <div class="footer-copy">SERIOUS STYLE FOR SERIOUS PEOPLE.</div>
+        </div>
+    </footer>
+
+    <script>
+        const BRANDS = [
+            'Patek Philippe','Audemars Piguet','Vacheron Constantin','Rolex','Jaeger-LeCoultre',
+            'Cartier','Chopard','Bulgari','Piaget','Omega',
+            'Seiko','Tissot','Hamilton','Citizen','Casio G-Shock',
+            'Olivia Burton','Fossil','Skagen','Michael Kors','Daniel Wellington',
+            'Timex','Garmin','Calypso','Lorus','Ice-Watch','Swatch'
+        ];
+
+        // Build brand ticker — duplicated so the loop is seamless
+        const track = document.getElementById('tickerTrack');
+        const items = [...BRANDS, ...BRANDS].map(b =>
+            `<span class="ticker-item">${b}<span class="ticker-dot">◆</span></span>`
+        ).join('');
+        track.innerHTML = items;
+
+        // Build brand pills grid
+        const grid = document.getElementById('brandsGrid');
+        grid.innerHTML = BRANDS.map(b =>
+            `<a href="request.html" class="brand-pill">${b}</a>`
+        ).join('');
+
+        // Auth nav
+        (async function() {
+            try {
+                const res  = await fetch('/api/auth/me', { credentials: 'include' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const navItem = document.getElementById('authNavItem');
+                if (data.user.role === 'admin') {
+                    navItem.innerHTML = `<button class="auth-btn" onclick="window.location.href='staffdashboard.html'">Dashboard</button>`;
+                } else {
+                    navItem.innerHTML = `<button class="auth-btn" onclick="signOut()">Sign Out (${data.user.username})</button>`;
+                }
+            } catch(e) {}
+        })();
+
+        async function signOut() {
+            await fetch('/api/auth/signout', { method: 'POST', credentials: 'include' });
+            window.location.reload();
+        }
+
+        // Quick request form
+        document.getElementById('quickRequestForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('.form-submit');
+            btn.disabled = true; btn.textContent = 'Sending...';
+            document.getElementById('qSuccess').style.display = 'none';
+            document.getElementById('qError').style.display = 'none';
+
+            const brand  = document.getElementById('qBrand').value;
+            const msg    = document.getElementById('qMessage').value;
+            const model  = brand ? `${brand} — ${msg.substring(0, 80)}` : msg.substring(0, 80);
+
+            const payload = {
+                category: '',
+                model,
+                firstName:  document.getElementById('qFirstName').value,
+                surname:    document.getElementById('qSurname').value,
+                email:      document.getElementById('qEmail').value,
+                phone:      document.getElementById('qPhone').value,
+                message:    msg
+            };
+
+            try {
+                const res  = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    document.getElementById('qError').textContent = data.error || 'Could not send. Please try again.';
+                    document.getElementById('qError').style.display = 'block';
+                    btn.disabled = false; btn.textContent = 'Send Request →';
+                    return;
+                }
+                document.getElementById('qSuccess').style.display = 'block';
+                this.reset();
+            } catch(err) {
+                document.getElementById('qError').textContent = 'Could not reach the server.';
+                document.getElementById('qError').style.display = 'block';
+            }
+            btn.disabled = false; btn.textContent = 'Send Request →';
+        });
+    </script>
+</body>
+</html>

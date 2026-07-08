@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Watch - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: #000; border-bottom: 1px solid #1a1a1a; }
+        .logo .g { color: #145031; font-weight: 900; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #777; font-size: 0.75rem; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .nav-links a:hover { color: #fff; }
+        .container { max-width: 800px; margin: 50px auto; padding: 40px; background: rgba(10,10,10,0.6); border: 1px solid #222; border-radius: 8px; }
+        .section-title { font-size: 1.8rem; margin-bottom: 40px; letter-spacing: 2px; text-align: center; }
+        .text-gold { color: #D4AF37; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 10px; font-weight: 700; color: #ccc; font-size: 0.8rem; letter-spacing: 1px; }
+        input[type="text"], input[type="number"], input[type="url"], textarea, select {
+            width: 100%; padding: 15px; background: #0a0a0a; border: 1px solid #333;
+            color: #fff; border-radius: 4px; font-family: 'Montserrat', sans-serif; box-sizing: border-box; transition: 0.3s;
+        }
+        input:focus, textarea:focus, select:focus { border-color: #145031; outline: none; box-shadow: 0 0 10px rgba(20,80,49,0.3); }
+        textarea { height: 120px; resize: vertical; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .image-box { background: #050505; border: 1px dashed #333; padding: 20px; margin-bottom: 15px; border-radius: 4px; }
+        .image-box:hover { border-color: #D4AF37; }
+        .image-mode-toggle { display: flex; gap: 10px; margin-bottom: 12px; }
+        .mode-btn { flex: 1; padding: 8px; background: #0a0a0a; border: 1px solid #333; color: #777; cursor: pointer; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; border-radius: 4px; transition: 0.3s; }
+        .mode-btn.active { color: #D4AF37; border-color: #D4AF37; background: rgba(212,175,55,0.08); }
+        input[type="file"] { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: #aaa; border-radius: 4px; font-family: 'Montserrat', sans-serif; box-sizing: border-box; font-size: 0.8rem; }
+        .file-preview { margin-top: 12px; max-width: 140px; max-height: 140px; border-radius: 4px; display: none; border: 1px solid #333; }
+        .condition-group { display: flex; gap: 15px; }
+        .condition-option { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: #0a0a0a; border: 1px solid #333; padding: 14px; border-radius: 4px; cursor: pointer; transition: 0.3s; font-size: 0.85rem; }
+        .condition-option input { accent-color: #145031; margin: 0; width: auto; }
+        .condition-option.selected { border-color: #145031; background: rgba(20,80,49,0.1); }
+        .cta-button { background: transparent; color: #fff; border: 1px solid #fff; padding: 15px 35px; font-weight: 700; cursor: pointer; transition: 0.3s all ease; letter-spacing: 1.5px; width: 100%; text-transform: uppercase; margin-top: 20px; }
+        .cta-button:hover { background: #145031; border-color: #145031; }
+        .cta-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .success-message { display: none; background: #145031; color: #fff; padding: 15px; text-align: center; border-radius: 4px; margin-top: 20px; }
+        .error-message { display: none; background: #5a1a1a; color: #fff; padding: 15px; text-align: center; border-radius: 4px; margin-top: 20px; }
+        .loading-note { color: #555; text-align: center; padding: 60px 0; }
+        footer { padding: 40px; text-align: center; color: #222; font-size: 0.65rem; border-top: 1px solid #111; margin-top: 50px; }
+
+        /* Category watch preview */
+        .cat-watches-preview { margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+        .cat-watch-thumb { background: #050505; border: 1px solid #222; border-radius: 4px; padding: 8px; text-align: center; font-size: 0.65rem; color: #777; }
+        .cat-watch-thumb img { width: 100%; height: 70px; object-fit: contain; margin-bottom: 5px; }
+        .cat-watch-thumb span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cat-empty { color: #444; font-size: 0.75rem; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;gap:10px;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+            <span style="color:#fff;font-size:0.7rem;font-weight:700;letter-spacing:2px;font-family:Montserrat,sans-serif;border:1px solid #333;padding:3px 8px;">ADMIN</span>
+          </a>
+        <ul class="nav-links">
+            <li><a href="staffdashboard.html">Dashboard</a></li>
+            <li><a href="index.html">Back to Site</a></li>
+            <li><a href="order-re.html">Orders</a></li>
+        </ul>
+    </nav>
+
+    <div class="container" id="pageContainer">
+        <p class="loading-note">Checking session...</p>
+    </div>
+
+    <footer>&copy; 2026 GWATCH. ALL RIGHTS RESERVED.</footer>
+
+    <script>
+        const BRANDS = [
+            'Patek Philippe','Audemars Piguet','Vacheron Constantin','Rolex','Jaeger-LeCoultre',
+            'Cartier','Chopard','Bulgari','Piaget','Omega',
+            'Seiko','Tissot','Hamilton','Citizen','Casio (G-Shock)',
+            'Olivia Burton','Fossil','Skagen','Michael Kors','Daniel Wellington',
+            'Timex','Garmin','Calypso','Lorus','Ice-Watch','Swatch'
+        ];
+
+        function imageBlockHtml(label, fileId, urlId, required) {
+            return `
+                <div class="form-group">
+                    <label>${label}${required ? '' : ' (optional)'}</label>
+                    <div class="image-box">
+                        <div class="image-mode-toggle">
+                            <div class="mode-btn active" onclick="setImageMode('${fileId}','${urlId}','file')">Upload File</div>
+                            <div class="mode-btn" onclick="setImageMode('${fileId}','${urlId}','url')">Paste URL</div>
+                        </div>
+                        <input type="file" id="${fileId}" accept="image/jpeg,image/png,image/webp,image/gif" onchange="previewImage('${fileId}')">
+                        <input type="url" id="${urlId}" placeholder="https://example.com/image.jpg" style="display:none;margin-top:10px;">
+                        <img id="${fileId}-preview" class="file-preview" alt="Preview">
+                    </div>
+                </div>`;
+        }
+
+        function setImageMode(fileId, urlId, mode) {
+            const fileInput = document.getElementById(fileId);
+            const urlInput  = document.getElementById(urlId);
+            const preview   = document.getElementById(`${fileId}-preview`);
+            const btns = fileInput.closest('.image-box').querySelectorAll('.mode-btn');
+            btns[0].classList.toggle('active', mode === 'file');
+            btns[1].classList.toggle('active', mode === 'url');
+            fileInput.style.display = mode === 'file' ? 'block' : 'none';
+            urlInput.style.display  = mode === 'url'  ? 'block' : 'none';
+            if (mode === 'url')  { fileInput.value = ''; preview.style.display = 'none'; }
+            if (mode === 'file') { urlInput.value  = ''; }
+        }
+
+        function previewImage(fileId) {
+            const fileInput = document.getElementById(fileId);
+            const preview   = document.getElementById(`${fileId}-preview`);
+            const file = fileInput.files[0];
+            if (!file) { preview.style.display = 'none'; return; }
+            const reader = new FileReader();
+            reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+            reader.readAsDataURL(file);
+        }
+
+        function updateConditionSelection() {
+            const isNew = document.querySelector('input[name="condition"]:checked').value === 'New';
+            document.getElementById('condNewLabel').classList.toggle('selected', isNew);
+            document.getElementById('condUsedLabel').classList.toggle('selected', !isNew);
+        }
+
+        async function loadCategoryPreview(category) {
+            const box = document.getElementById('catPreviewBox');
+            if (!category) { box.innerHTML = ''; return; }
+            try {
+                const res = await fetch(`/api/watches?category=${encodeURIComponent(category)}`);
+                const watches = res.ok ? await res.json() : [];
+                if (watches.length === 0) {
+                    box.innerHTML = '<p class="cat-empty">No watches in this category yet.</p>';
+                    return;
+                }
+                box.innerHTML = `<div class="cat-watches-preview">${watches.slice(0, 6).map(w => `
+                    <div class="cat-watch-thumb">
+                        <img src="${w.mainImage}" alt="${w.brand}">
+                        <span>${w.brand} ${w.name}</span>
+                    </div>`).join('')}</div>`;
+            } catch(e) { box.innerHTML = ''; }
+        }
+
+        function renderForm() {
+            document.getElementById('pageContainer').innerHTML = `
+                <h2 class="section-title">ADD <span class="text-gold">NEW WATCH</span></h2>
+                <form id="addWatchForm">
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label>BRAND</label>
+                            <select id="brand" required>
+                                <option value="">Select Brand</option>
+                                ${BRANDS.map(b => `<option value="${b}">${b}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>MODEL NAME (optional)</label>
+                            <input type="text" id="watchName" placeholder="e.g. Submariner Date">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>CONDITION</label>
+                        <div class="condition-group">
+                            <label class="condition-option selected" id="condNewLabel">
+                                <input type="radio" name="condition" value="New" checked onchange="updateConditionSelection()"> Brand New
+                            </label>
+                            <label class="condition-option" id="condUsedLabel">
+                                <input type="radio" name="condition" value="Used" onchange="updateConditionSelection()"> Used
+                            </label>
+                        </div>
+                    </div>
+
+                    ${imageBlockHtml('MAIN WATCH IMAGE', 'mainImageFile', 'mainImageUrl', true)}
+                    ${imageBlockHtml('SIDE IMAGE 1', 'sideImageFile1', 'sideImageUrl1', false)}
+                    ${imageBlockHtml('SIDE IMAGE 2', 'sideImageFile2', 'sideImageUrl2', false)}
+                    ${imageBlockHtml('SIDE IMAGE 3', 'sideImageFile3', 'sideImageUrl3', false)}
+
+                    <div class="form-group">
+                        <label>DESCRIPTION</label>
+                        <textarea id="description" placeholder="Enter watch details..."></textarea>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label>CATEGORY</label>
+                            <select id="category" required onchange="loadCategoryPreview(this.value)">
+                                <option value="">Select Category</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                            <div id="catPreviewBox"></div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>PRICE ($)</label>
+                                <input type="number" id="price" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label>QUANTITY</label>
+                                <input type="number" id="quantity" placeholder="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="cta-button">Add Watch</button>
+                </form>
+                <div id="successMessage" class="success-message">✓ Watch added successfully!</div>
+                <div id="errorMessage" class="error-message"></div>
+            `;
+            document.getElementById('addWatchForm').addEventListener('submit', handleSubmit);
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            const fd = new FormData();
+            fd.append('brand',       document.getElementById('brand').value);
+            fd.append('name',        document.getElementById('watchName').value);
+            fd.append('condition',   document.querySelector('input[name="condition"]:checked').value);
+            fd.append('description', document.getElementById('description').value);
+            fd.append('category',    document.getElementById('category').value);
+            fd.append('price',       document.getElementById('price').value);
+            fd.append('quantity',    document.getElementById('quantity').value);
+
+            const slots = [
+                { file: 'mainImageFile',  url: 'mainImageUrl',  urlField: 'mainImage'  },
+                { file: 'sideImageFile1', url: 'sideImageUrl1', urlField: 'sideImage1' },
+                { file: 'sideImageFile2', url: 'sideImageUrl2', urlField: 'sideImage2' },
+                { file: 'sideImageFile3', url: 'sideImageUrl3', urlField: 'sideImage3' }
+            ];
+            for (const s of slots) {
+                const fi = document.getElementById(s.file);
+                const ui = document.getElementById(s.url);
+                if (fi.files[0]) fd.append(s.file, fi.files[0]);
+                else if (ui.value.trim()) fd.append(s.urlField, ui.value.trim());
+            }
+
+            try {
+                const res  = await fetch('/api/watches', { method: 'POST', credentials: 'include', body: fd });
+                const data = await res.json();
+                if (!res.ok) { document.getElementById('errorMessage').textContent = data.error; document.getElementById('errorMessage').style.display = 'block'; btn.disabled = false; return; }
+                document.getElementById('successMessage').style.display = 'block';
+                this.reset();
+                document.querySelectorAll('.file-preview').forEach(p => p.style.display = 'none');
+                document.getElementById('condNewLabel').classList.add('selected');
+                document.getElementById('condUsedLabel').classList.remove('selected');
+                document.getElementById('catPreviewBox').innerHTML = '';
+                setTimeout(() => document.getElementById('successMessage').style.display = 'none', 3000);
+            } catch(err) {
+                document.getElementById('errorMessage').textContent = 'Could not reach the server.';
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+            btn.disabled = false;
+        }
+
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
+                if (!res.ok) { window.location.href = 'sign.html'; return; }
+                const data = await res.json();
+                if (data.user.role !== 'admin') { window.location.href = 'sign.html'; return; }
+                renderForm();
+            } catch(e) { window.location.href = 'sign.html'; }
+        }
+        checkSession();
+    </script>
+</body>
+</html>

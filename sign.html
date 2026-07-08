@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In / Up - GWATCH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: #000; border-bottom: 1px solid #1a1a1a; }
+        .logo .g { color: #145031; font-weight: 900; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #777; font-size: 0.75rem; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .nav-links a:hover { color: #fff; }
+        .container { max-width: 500px; margin: 60px auto; padding: 40px; background: rgba(10,10,10,0.6); border: 1px solid #222; border-radius: 8px; }
+        .section-title { font-size: 1.8rem; margin-bottom: 30px; letter-spacing: 2px; text-align: center; }
+        .text-gold { color: #D4AF37; }
+        .tabs { display: flex; margin-bottom: 30px; border-bottom: 1px solid #333; }
+        .tab { flex: 1; padding: 15px; text-align: center; cursor: pointer; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: #777; transition: 0.3s; }
+        .tab.active { color: #D4AF37; border-bottom: 2px solid #D4AF37; }
+        .tab:hover { color: #fff; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 700; color: #ccc; font-size: 0.8rem; letter-spacing: 1px; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 15px; background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 4px; font-family: 'Montserrat', sans-serif; box-sizing: border-box; transition: 0.3s; }
+        input:focus { border-color: #145031; outline: none; box-shadow: 0 0 10px rgba(20,80,49,0.3); }
+        .hint { color: #555; font-size: 0.7rem; margin-top: 8px; }
+        .cta-button { width: 100%; padding: 15px; background: transparent; color: #fff; border: 1px solid #fff; font-weight: 700; cursor: pointer; transition: 0.3s; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 10px; }
+        .cta-button:hover { background: #145031; border-color: #145031; }
+        .cta-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .error-msg { color: #ff4444; font-size: 0.8rem; margin-top: 10px; display: none; }
+        .success-msg { color: #2e9e6b; font-size: 0.9rem; margin-top: 10px; display: none; }
+        footer { padding: 40px; text-align: center; color: #222; font-size: 0.65rem; border-top: 1px solid #111; margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" style="text-decoration:none;display:flex;align-items:center;">
+            <svg width="160" height="44" viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44,10 A34,34 0 1,0 72,44 L72,34 L48,34" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="47" y1="34" x2="80" y2="34" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="square"/>
+              <line x1="79" y1="34" x2="79" y2="54" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+              <line x1="100" y1="14" x2="100" y2="74" stroke="#2a2a2a" stroke-width="1"/>
+              <text x="112" y="50" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#ffffff" letter-spacing="5">WATCH</text>
+              <line x1="112" y1="56" x2="298" y2="56" stroke="#D4AF37" stroke-width="0.8" opacity="0.7"/>
+            </svg>
+          </a>
+        <ul class="nav-links"><li><a href="index.html">HOME</a></li></ul>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title"><span class="text-gold">ACCOUNT</span> ACCESS</h2>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="signin" onclick="switchTab('signin')">Sign In</div>
+            <div class="tab" data-tab="signup" onclick="switchTab('signup')">Sign Up</div>
+        </div>
+
+        <!-- Sign In — one username/name field for customers and admin alike -->
+        <form id="signinForm">
+            <div class="form-group">
+                <label>USERNAME</label>
+                <input type="text" id="signinIdentifier" placeholder="Your username" required autocomplete="username">
+                <p class="hint">Customers and admin all sign in with their username — no email needed.</p>
+            </div>
+            <div class="form-group">
+                <label>PASSWORD</label>
+                <input type="password" id="signinPass" required autocomplete="current-password">
+            </div>
+            <p class="error-msg" id="signinError"></p>
+            <p class="success-msg" id="signinSuccess">Welcome back! Redirecting...</p>
+            <button type="submit" class="cta-button">Sign In</button>
+        </form>
+
+        <!-- Sign Up — customers only, username + password, no email -->
+        <form id="signupForm" style="display:none;">
+            <div class="form-group">
+                <label>CHOOSE A USERNAME</label>
+                <input type="text" id="signupUsername" placeholder="e.g. karim94" required autocomplete="username">
+                <p class="hint">Min 3 characters. No @ symbol. This is what you'll use to sign in.</p>
+            </div>
+            <div class="form-group">
+                <label>PASSWORD</label>
+                <input type="password" id="signupPass" required autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label>CONFIRM PASSWORD</label>
+                <input type="password" id="signupConfirm" required autocomplete="new-password">
+            </div>
+            <p class="error-msg" id="signupError"></p>
+            <p class="success-msg" id="signupSuccess">Account created! You can now sign in.</p>
+            <button type="submit" class="cta-button">Create Account</button>
+        </form>
+    </div>
+
+    <footer><p>&copy; 2026 GWATCH. ALL RIGHTS RESERVED.</p></footer>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+            document.getElementById('signinForm').style.display = tab === 'signin' ? 'block' : 'none';
+            document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+        }
+        function showError(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.style.display = 'block'; }
+        function hideMsg(id) { document.getElementById(id).style.display = 'none'; }
+
+        document.getElementById('signinForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            hideMsg('signinError'); hideMsg('signinSuccess');
+            const identifier = document.getElementById('signinIdentifier').value.trim();
+            const password   = document.getElementById('signinPass').value;
+            try {
+                const res  = await fetch('/api/auth/signin', { method: 'POST', headers: {'Content-Type':'application/json'}, credentials: 'include', body: JSON.stringify({ identifier, password }) });
+                const data = await res.json();
+                if (!res.ok) { showError('signinError', data.error || 'Invalid username or password'); return; }
+                document.getElementById('signinSuccess').style.display = 'block';
+                setTimeout(() => window.location.href = data.user.role === 'admin' ? 'staffdashboard.html' : 'index.html', 1200);
+            } catch(err) { showError('signinError', 'Could not reach the server.'); }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            hideMsg('signupError'); hideMsg('signupSuccess');
+            const username = document.getElementById('signupUsername').value.trim();
+            const password = document.getElementById('signupPass').value;
+            const confirm  = document.getElementById('signupConfirm').value;
+            if (password !== confirm) { showError('signupError', "Passwords don't match."); return; }
+            try {
+                const res  = await fetch('/api/auth/signup', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username, password }) });
+                const data = await res.json();
+                if (!res.ok) { showError('signupError', data.error || 'Could not create account'); return; }
+                document.getElementById('signupSuccess').style.display = 'block';
+                this.reset();
+            } catch(err) { showError('signupError', 'Could not reach the server.'); }
+        });
+    </script>
+</body>
+</html>
